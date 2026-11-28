@@ -102,13 +102,15 @@ export function GameView() {
             }`}
           >
             <p className="round-end-kicker">
-              {round?.outcome === 'won' ? 'Service cleared' : 'Kitchen down'}
+              {round?.outcome === 'won'
+                ? `Round ${round.round} · Service cleared`
+                : `Round ${round?.round ?? '?'} · Kitchen down`}
             </p>
             <h2 className="round-end-title">{roundEndMessage}</h2>
             <p className="round-end-copy">
               {round?.outcome === 'won'
-                ? 'Next round gets tougher — more cookware unlocks as you climb.'
-                : 'Same seats. Shake it off and fire it back up.'}
+                ? 'Heat’s climbing — more cookware unlocks as you rise.'
+                : 'Same seats. Wipe the line and fire it back up.'}
             </p>
             {roundAnalytics && (
               <div className="round-end-stats" aria-label="Round stats">

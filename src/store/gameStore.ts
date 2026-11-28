@@ -11,6 +11,7 @@ import {
   analyticsSpawnReceived,
   type RoundAnalyticsSnapshot,
 } from '../game/analytics'
+import { roundEndPun } from '../content/roundPuns'
 import { HostRoundController } from '../game/hostRound'
 import { playSfx, stopTick } from '../game/sounds'
 import type {
@@ -225,10 +226,7 @@ function applyRoundLocal(
       round: snap,
       pendingSpawns: newSpawns,
       screen: 'roundEnd',
-      roundEndMessage:
-        snap.outcome === 'won'
-          ? `Round ${snap.round} cleared!`
-          : `Kitchen collapsed on round ${snap.round}.`,
+      roundEndMessage: roundEndPun(snap.outcome, snap.round),
       roundAnalytics,
     })
     return
