@@ -12,6 +12,56 @@ import { clearRoomUrl, normalizeRoomCode, updatePrivateRoomUrl } from '../utils/
 export const TRYSTERO_APP_ID = 'family-kitchen'
 const HANDSHAKE_TIMEOUT_MS = 30_000
 
+type TurnServer = {
+  urls: string | string[]
+  username?: string
+  credential?: string
+}
+
+/**
+ * Metered Open Relay — free public TURN so cross-NAT / cellular peers can
+ * connect when STUN-only hole-punching fails (common over the internet).
+ * Prefer VITE_METERED_TURN_API_URL for time-limited credentials when available.
+ */
+const OPEN_RELAY_TURN: TurnServer[] = [
+  {
+    urls: [
+      'stun:openrelay.metered.ca:80',
+      'turn:openrelay.metered.ca:80',
+      'turn:openrelay.metered.ca:80?transport=tcp',
+      'turn:openrelay.metered.ca:443',
+      'turns:openrelay.metered.ca:443?transport=tcp',
+    ],
+    username: 'openrelayproject',
+    credential: 'openrelayproject',
+  },
+]
+
+let cachedTurnConfig: TurnServer[] | null = null
+
+async function resolveTurnConfig(): Promise<TurnServer[]> {
+  if (cachedTurnConfig) return cachedTurnConfig
+
+  const apiUrl = import.meta.env.VITE_METERED_TURN_API_URL as string | undefined
+  if (apiUrl) {
+    try {
+      const res = await fetch(apiUrl)
+      if (res.ok) {
+        const data = (await res.json()) as unknown
+        if (Array.isArray(data) && data.length > 0) {
+          cachedTurnConfig = data as TurnServer[]
+          return cachedTurnConfig
+        }
+      }
+    } catch {
+      // Fall through to Open Relay static credentials.
+    }
+  }
+
+  cachedTurnConfig = OPEN_RELAY_TURN
+  return cachedTurnConfig
+}
+
 export type RoomHandlers = {
   onStatus?: (status: string) => void
   onJoinError?: (peerId: string, error: string) => void
@@ -176,12 +226,21 @@ export async function joinNamedRoom(
 
   handlers.onStatus?.('Joining room...')
 
-  room = joinRoom({ appId: TRYSTERO_APP_ID }, normalizedRoomName, {
-    handshakeTimeoutMs: HANDSHAKE_TIMEOUT_MS,
-    onJoinError: ({ peerId, error }) => {
-      handlers.onJoinError?.(peerId, formatError(error))
+  const turnConfig = await resolveTurnConfig()
+
+  room = joinRoom(
+    {
+      appId: TRYSTERO_APP_ID,
+      turnConfig,
     },
-  })
+    normalizedRoomName,
+    {
+      handshakeTimeoutMs: HANDSHAKE_TIMEOUT_MS,
+      onJoinError: ({ peerId, error }) => {
+        handlers.onJoinError?.(peerId, formatError(error))
+      },
+    },
+  )
 
   attachRoomActions(room)
 
@@ -203,6 +262,20 @@ export async function joinNamedRoom(
         : 'Waiting for players',
     )
     handlers.onPeerLeave?.(peerId, connectedPeers.size)
+  }
+
+  // Surface ICE / TURN failures that never open a data channel
+  const roomWithError = room as Room & {
+    onError?: (err: { code?: string; message?: string; turnConfigured?: boolean }) => void
+  }
+  roomWithError.onError = (err) => {
+    if (err?.code === 'peer-connect-failed') {
+      const hint = err.turnConfigured
+        ? 'Connection blocked by network — try again or another network.'
+        : 'Connection blocked by network (TURN needed).'
+      handlers.onStatus?.(hint)
+      handlers.onJoinError?.('local', hint)
+    }
   }
 
   handlers.onStatus?.('Waiting for players')
