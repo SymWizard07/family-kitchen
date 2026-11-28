@@ -112,11 +112,17 @@ let hostController: HostRoundController | null = null
 let hostTickTimer: number | null = null
 let peerPresence = new Map<string, PresencePayload>()
 
-const HOST_WAIT_MS = 8_000
+/** Match Trystero handshake budget — internet NAT often exceeds a few seconds. */
+const HOST_WAIT_MS = 30_000
+const HOST_WAIT_PEER_EXTEND_MS = 20_000
+const JOIN_RETRY_SETTLE_MS = 100
+
 let hostLobbyWaiter: {
   resolve: (found: boolean) => void
   timer: number
 } | null = null
+/** One handshake-timeout rejoin per guest attempt (battle-standard pattern). */
+let joinRetryRoom: string | null = null
 
 function clearHostLobbyWaiter(found: boolean): void {
   if (!hostLobbyWaiter) return
@@ -124,6 +130,21 @@ function clearHostLobbyWaiter(found: boolean): void {
   const { resolve } = hostLobbyWaiter
   hostLobbyWaiter = null
   resolve(found)
+}
+
+function armHostLobbyTimer(timeoutMs: number): void {
+  if (!hostLobbyWaiter) return
+  window.clearTimeout(hostLobbyWaiter.timer)
+  hostLobbyWaiter.timer = window.setTimeout(
+    () => clearHostLobbyWaiter(false),
+    timeoutMs,
+  )
+}
+
+/** Peer WebRTC came up — give the host lobby reply more time to land. */
+function extendHostLobbyWait(timeoutMs = HOST_WAIT_PEER_EXTEND_MS): void {
+  if (!hostLobbyWaiter) return
+  armHostLobbyTimer(timeoutMs)
 }
 
 function waitForHostLobby(timeoutMs = HOST_WAIT_MS): Promise<boolean> {
@@ -440,6 +461,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     stopHostTick()
     hostController = null
     clearHostLobbyWaiter(false)
+    joinRetryRoom = null
 
     set({
       guestId,
@@ -448,7 +470,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       isHost: false,
       isLocal: false,
       screen: 'joining',
-      status: 'Looking for kitchen...',
+      status: 'Connecting…',
       lobbyError: '',
       peerCount: 0,
       seats: [],
@@ -480,6 +502,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     // Presence helps the host seat us; lobby reply proves a host is in this kitchen.
     publishPresence({ nickname, seat: null, ready: true })
+    set({ status: 'Looking for kitchen…' })
     const hostFound = await hostPromise
     if (get().screen !== 'joining') {
       clearHostLobbyWaiter(false)
@@ -803,7 +826,40 @@ function makeHandlers(
   return {
     onStatus: (status: string) =>
       set({ status, peerCount: getConnectedPeerCount() }),
-    onJoinError: (_peerId: string, error: string) => set({ status: error }),
+    onJoinError: (_peerId: string, error: string) => {
+      set({ status: error, peerCount: getConnectedPeerCount() })
+      // battle-standard: one rejoin after handshake timeout (common on internet NAT)
+      const roomCode = get().roomCode
+      if (
+        !error.includes('handshake timed out') ||
+        !roomCode ||
+        get().isHost ||
+        get().isLocal ||
+        joinRetryRoom === roomCode
+      ) {
+        return
+      }
+      joinRetryRoom = roomCode
+      void (async () => {
+        try {
+          await leaveRoom()
+          await new Promise((r) => window.setTimeout(r, JOIN_RETRY_SETTLE_MS))
+          if (get().roomCode !== roomCode || get().screen !== 'joining') return
+          if (!hostLobbyWaiter) return
+          set({ status: 'Reconnecting…' })
+          extendHostLobbyWait(HOST_WAIT_MS)
+          await joinNamedRoom(roomCode, 'guest', makeHandlers(get, set))
+          publishPresence({
+            nickname: resolveDisplayNickname(get().nickname),
+            seat: get().mySeat,
+            ready: true,
+            token: get().seats.find((s) => s.peerId === getSelfId())?.token,
+          })
+        } catch {
+          // Leave status as the handshake error; waiter may still time out.
+        }
+      })()
+    },
     onPeerJoin: (peerId: string) => {
       set({ peerCount: getConnectedPeerCount() })
       if (get().isHost) {
@@ -836,10 +892,19 @@ function makeHandlers(
           if (!get().isHost) return
           publishLobby(buildLobby(get))
         }, 400)
+        // And again after ICE settles — crucial over the public internet
+        window.setTimeout(() => {
+          if (!get().isHost) return
+          publishLobby(buildLobby(get))
+        }, 1500)
         if (get().round && get().screen === 'playing') {
           publishRound(get().round!, peerId)
         }
       } else {
+        if (get().screen === 'joining') {
+          set({ status: 'Kitchen found — confirming…' })
+          extendHostLobbyWait()
+        }
         publishPresence({
           nickname: resolveDisplayNickname(get().nickname),
           seat: get().mySeat,

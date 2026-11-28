@@ -5,6 +5,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 const base = '/family-kitchen/'
 const useHttp = process.env.VITE_HTTP === '1'
+/** Bumped every production build so clients can detect a stale GH Pages / SW cache. */
+const buildId = `${Date.now()}`
 
 function absolutePublicIconPaths(): Plugin {
   return {
@@ -20,6 +22,9 @@ function absolutePublicIconPaths(): Plugin {
 }
 
 export default defineConfig({
+  define: {
+    __FK_BUILD_ID__: JSON.stringify(buildId),
+  },
   plugins: [
     react(),
     ...(useHttp ? [] : [basicSsl()]),
@@ -71,6 +76,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         navigateFallback: `${base}index.html`,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest,woff2,ogg}'],
       },
