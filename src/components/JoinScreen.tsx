@@ -46,24 +46,7 @@ export function JoinScreen() {
     <div className="join-screen">
       <RotateHint />
       <div className="join-screen-main">
-        <header className="join-screen-header">
-          <button
-            type="button"
-            className="btn"
-            onClick={() => void leaveToLobby()}
-          >
-            Back
-          </button>
-          <h1 className="join-screen-title">Enter kitchen code</h1>
-          <button
-            type="button"
-            className="btn join-clear-btn"
-            onClick={clear}
-            disabled={picked.length === 0 && !lobbyError}
-          >
-            Clear
-          </button>
-        </header>
+        <h1 className="join-screen-title">Enter kitchen code</h1>
 
         <div className="join-slots" aria-label={`Code progress ${picked.length} of ${JOIN_CODE_LENGTH}`}>
           {Array.from({ length: JOIN_CODE_LENGTH }, (_, i) => {
@@ -74,10 +57,7 @@ export function JoinScreen() {
                 className={`join-slot${id ? ' join-slot--filled' : ''}`}
               >
                 {id ? (
-                  <>
-                    <IngredientArt ingredient={id} className="join-slot-art" />
-                    <span className="join-slot-label">{joinIngredientLabel(id)}</span>
-                  </>
+                  <IngredientArt ingredient={id} className="join-slot-art" />
                 ) : (
                   <span className="join-slot-empty">{i + 1}</span>
                 )}
@@ -105,6 +85,24 @@ export function JoinScreen() {
               <span className="join-pad-label">{joinIngredientLabel(id)}</span>
             </button>
           ))}
+        </div>
+
+        <div className="join-screen-actions">
+          <button
+            type="button"
+            className="lobby-cta-btn lobby-cta-btn--leave join-action-btn"
+            onClick={() => void leaveToLobby()}
+          >
+            Back
+          </button>
+          <button
+            type="button"
+            className="lobby-cta-btn lobby-cta-btn--join join-action-btn"
+            onClick={clear}
+            disabled={picked.length === 0 && !lobbyError}
+          >
+            Clear
+          </button>
         </div>
       </div>
     </div>

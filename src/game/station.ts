@@ -60,16 +60,16 @@ export type StationCallbacks = {
   onPlateLost: (points: number, recipeId: string) => void
 }
 
-const PLATE_RADIUS = 0.12
-const ING_RADIUS = 0.095
-const COOKWARE_RADIUS = 0.13
-const TRASH_RADIUS = 0.115
+const PLATE_RADIUS = 0.105
+const ING_RADIUS = 0.085
+const COOKWARE_RADIUS = 0.115
+const TRASH_RADIUS = 0.1
 const COOK_TAPS = 6
 const PLATE_TTL_MS = 45_000
 const EDGE = 0.02
-/** Bottom-left — clear of pass lanes; above bottom chrome */
-const TRASH_X = 0.14
-const TRASH_Y = 0.78
+/** Bottom-left — clear of pass lanes; above bottom chrome / hint */
+const TRASH_X = 0.13
+const TRASH_Y = 0.72
 /** How close (norm, visual-space) an ingredient must be to open / accept trash */
 const TRASH_CATCH_SLACK = 0.06
 

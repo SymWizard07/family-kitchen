@@ -223,9 +223,9 @@ function TicketSlip({
       }
     : {
         zIndex: total - depth,
-        left: `calc(${depth} * var(--ticket-w) * 0.72)`,
+        left: `calc(${Math.min(depth, 3)} * var(--ticket-w) * var(--ticket-fan, 0.55))`,
         clipPath: clip,
-        transform: `translate(0, ${depth * 3 + y}px) rotate(${rot}deg)`,
+        transform: `translate(0, ${Math.min(depth, 3) * 2.5 + y}px) rotate(${rot}deg)`,
         opacity: 1,
       }
 

@@ -21,7 +21,7 @@ function LobbyProp({
 
     const paint = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1)
-      const css = Math.max(120, Math.min(canvas.clientWidth, canvas.clientHeight) || 160)
+      const css = Math.max(48, Math.min(canvas.clientWidth, canvas.clientHeight) || 96)
       canvas.width = Math.floor(css * dpr)
       canvas.height = Math.floor(css * dpr)
       const ctx = canvas.getContext('2d')
@@ -69,11 +69,15 @@ export function Lobby() {
     }
     syncRays()
     window.addEventListener('resize', syncRays)
+    window.visualViewport?.addEventListener('resize', syncRays)
+    window.visualViewport?.addEventListener('scroll', syncRays)
     const ro = new ResizeObserver(syncRays)
     if (titleRef.current) ro.observe(titleRef.current)
     if (document.fonts?.ready) void document.fonts.ready.then(syncRays)
     return () => {
       window.removeEventListener('resize', syncRays)
+      window.visualViewport?.removeEventListener('resize', syncRays)
+      window.visualViewport?.removeEventListener('scroll', syncRays)
       ro.disconnect()
     }
   }, [])

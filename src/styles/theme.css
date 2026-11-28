@@ -32,6 +32,8 @@ body,
 #root {
   margin: 0;
   height: 100%;
+  height: 100dvh;
+  max-height: 100svh;
   width: 100%;
   overflow: hidden;
   background: var(--bg);
@@ -64,7 +66,7 @@ input {
     calc(0.75rem + var(--safe-bottom))
     calc(1.25rem + var(--safe-left));
   display: grid;
-  grid-template-columns: minmax(16rem, 1.15fr) minmax(18rem, 1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   gap: 0.85rem 1.5rem;
   align-content: center;
@@ -90,7 +92,7 @@ input {
   z-index: 1;
   display: grid;
   place-items: center;
-  min-height: clamp(14rem, 52vh, 24rem);
+  min-height: clamp(8rem, 42vh, 24rem);
   padding: 1.25rem 0.5rem;
   overflow: visible;
 }
@@ -129,8 +131,8 @@ input {
 .lobby-prop {
   position: absolute;
   z-index: 1;
-  width: clamp(6.5rem, 22vw, 10rem);
-  height: clamp(6.5rem, 22vw, 10rem);
+  width: clamp(4rem, 18vmin, 10rem);
+  height: clamp(4rem, 18vmin, 10rem);
   pointer-events: none;
   filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45));
   opacity: 0.95;
@@ -303,14 +305,14 @@ input {
   grid-template-columns: 1fr;
   grid-template-rows: 1fr;
   align-content: stretch;
-  overflow: hidden;
+  overflow: auto;
 }
 
 .waiting-main {
   grid-column: 1 / -1;
   grid-row: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(14rem, 0.9fr) minmax(16rem, 1.2fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr);
   grid-template-rows: 1fr auto;
   gap: 0.85rem 1.25rem;
   min-height: 0;
@@ -330,17 +332,17 @@ input {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.85rem, 5.5vh, 3.2rem);
+  font-size: clamp(1.45rem, 4.5vh, 2.6rem);
   text-align: center;
   color: var(--ink);
   line-height: 1.05;
 }
 
 .waiting-hint {
-  margin: 0.4rem 0 0;
+  margin: 0.25rem 0 0;
   text-align: center;
   color: var(--muted);
-  font-size: clamp(1rem, 2.6vh, 1.35rem);
+  font-size: clamp(0.85rem, 2.2vh, 1.15rem);
 }
 
 .waiting-code,
@@ -363,12 +365,15 @@ input {
 .code-tickets {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  align-items: stretch;
-  gap: clamp(0.45rem, 1.4vw, 1rem);
-  margin-top: clamp(0.75rem, 2.5vh, 1.5rem);
+  grid-template-rows: auto;
+  align-items: center;
+  justify-items: stretch;
+  gap: clamp(0.25rem, 0.9vw, 0.65rem);
+  margin-top: clamp(0.35rem, 1.5vh, 0.85rem);
   width: 100%;
   flex: 1 1 auto;
   min-height: 0;
+  max-height: min(58vh, 22rem);
 }
 
 .code-ticket {
@@ -376,12 +381,21 @@ input {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: clamp(0.2rem, 0.8vh, 0.45rem);
+  justify-content: flex-start;
+  gap: clamp(0.08rem, 0.4vh, 0.22rem);
+  box-sizing: border-box;
   width: 100%;
-  height: 100%;
+  height: auto;
+  min-width: 0;
   min-height: 0;
-  padding: clamp(0.7rem, 2.2vh, 1.25rem) clamp(0.35rem, 1vw, 0.7rem);
+  /* Shorter, wider slip — width fills column */
+  aspect-ratio: 3 / 4;
+  max-height: 100%;
+  align-self: center;
+  padding:
+    clamp(0.7rem, 1.8vh, 1rem)
+    clamp(0.35rem, 1.2vw, 0.65rem)
+    clamp(0.28rem, 0.9vh, 0.5rem);
   background: linear-gradient(165deg, #f7efe3 0%, #e8d7c0 100%);
   color: #3a2818;
   box-shadow:
@@ -447,11 +461,18 @@ input {
 }
 
 .code-ticket-index {
+  position: absolute;
+  top: clamp(0.65rem, 1.8vh, 1rem);
+  left: 50%;
+  transform: translateX(-50%);
   font-family: var(--font-display);
-  font-size: clamp(0.75rem, 2vh, 1.05rem);
+  font-size: clamp(0.55rem, 1.4vh, 0.75rem);
   font-weight: 700;
   color: #8a6a4a;
   letter-spacing: 0.06em;
+  line-height: 1;
+  z-index: 1;
+  pointer-events: none;
 }
 
 .code-ticket-art-wrap {
@@ -459,6 +480,7 @@ input {
   min-height: 0;
   min-width: 0;
   width: 100%;
+  margin-top: 0.15rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -475,11 +497,16 @@ input {
 }
 
 .code-ticket-label {
+  flex: 0 0 auto;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(0.85rem, 2.4vh, 1.25rem);
+  font-size: clamp(0.58rem, 1.5vh, 0.85rem);
   text-align: center;
-  line-height: 1.1;
+  line-height: 1.05;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .waiting-footer {
@@ -533,7 +560,7 @@ input {
   align-items: stretch;
   justify-content: center;
   background: #1a1214;
-  overflow: hidden;
+  overflow: auto;
 }
 
 .seating--guest {
@@ -545,7 +572,7 @@ input {
   height: 100%;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 0.95fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(12rem, 0.95fr);
   gap: 1rem 1.25rem;
   align-items: stretch;
 }
@@ -574,9 +601,9 @@ input {
 
 .seating-ring-wrap {
   position: relative;
-  /* True square from the stage — plate width% then stays circular */
-  width: min(100cqw, 100cqh);
-  height: min(100cqw, 100cqh);
+  /* Leave room for plate index labels above the top seat */
+  width: min(100cqw, 88cqh);
+  height: min(100cqw, 88cqh);
   aspect-ratio: 1;
 }
 
@@ -617,9 +644,9 @@ input {
   position: absolute;
   top: 0;
   left: 50%;
-  transform: translate(-50%, -120%);
+  transform: translate(-50%, -105%);
   font-family: var(--font-display);
-  font-size: clamp(0.7rem, 2.2cqw, 1rem);
+  font-size: clamp(0.65rem, 2cqw, 0.9rem);
   font-weight: 700;
   color: rgba(245, 235, 224, 0.7);
   line-height: 1;
@@ -657,7 +684,7 @@ input {
 }
 
 .seating-pad {
-  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(4.25rem, 1fr));
 }
 
 .seating-pad--n2,
@@ -680,8 +707,15 @@ input {
 }
 
 .seating-pad .join-pad-key {
-  min-height: 5.25rem;
-  padding: 0.55rem 0.35rem 0.5rem;
+  min-height: clamp(3.5rem, 14vh, 5.25rem);
+  padding: 0.45rem 0.3rem 0.4rem;
+}
+
+.seating-pad .join-pad-art {
+  width: min(72%, 4.25rem);
+  min-width: clamp(2.1rem, 9vmin, 4.25rem);
+  min-height: clamp(2.1rem, 9vmin, 4.25rem);
+  max-height: 72%;
 }
 
 .seating-pad-key--seated {
@@ -720,7 +754,7 @@ input {
 
 .seating-guest-art-wrap,
 .waiting-identity-art-wrap {
-  width: min(42vw, 42vh, 16rem);
+  width: min(36vmin, 28vh, 14rem);
   aspect-ratio: 1;
   container-type: size;
 }
@@ -737,22 +771,31 @@ input {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-size: clamp(1.25rem, 3.5vmin, 2.2rem);
   color: var(--ink);
 }
 
 .waiting-host-identity {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.45rem;
   justify-content: center;
   flex: 0 0 auto;
 }
 
 .waiting-host-identity-art {
-  width: 2.6rem;
-  height: 2.6rem;
+  width: clamp(1.75rem, 5vh, 2.4rem);
+  height: clamp(1.75rem, 5vh, 2.4rem);
   aspect-ratio: 1;
+}
+
+.waiting-host-identity-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.95rem, 2.4vh, 1.15rem);
+  color: var(--ink);
+  line-height: 1.1;
 }
 
 /* —— Join pad screen —— */
@@ -764,10 +807,10 @@ input {
   width: 100%;
   margin: 0;
   padding:
-    calc(0.75rem + var(--safe-top))
-    calc(1.25rem + var(--safe-right))
-    calc(0.75rem + var(--safe-bottom))
-    calc(1.25rem + var(--safe-left));
+    calc(0.5rem + var(--safe-top))
+    calc(0.85rem + var(--safe-right))
+    calc(0.5rem + var(--safe-bottom))
+    calc(0.85rem + var(--safe-left));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -776,32 +819,41 @@ input {
 }
 
 .join-screen-main {
-  width: min(34rem, 100%);
+  width: min(42rem, 100%);
+  height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-}
-
-.join-screen-header {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 0.75rem;
+  gap: clamp(0.35rem, 1.5vh, 0.85rem);
 }
 
 .join-screen-title {
   margin: 0;
+  flex: 0 0 auto;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.25rem, 3.5vw, 1.75rem);
+  font-size: clamp(1.15rem, 3.2vw, 1.65rem);
   text-align: center;
 }
 
-.join-clear-btn {
-  min-width: 4.5rem;
+.join-screen-actions {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(0.55rem, 2vw, 1rem);
+  width: 100%;
+  margin-top: auto;
+  padding-top: 0.15rem;
+}
+
+.join-action-btn {
+  min-height: clamp(2.75rem, 10vh, 3.6rem);
+  font-size: clamp(1.15rem, 3.2vmin, 1.55rem);
+  padding: 0.65rem 1rem 0.75rem;
 }
 
 .join-slots {
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.4rem;
@@ -812,9 +864,9 @@ input {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.15rem;
-  min-height: 4.5rem;
-  padding: 0.35rem 0.2rem;
+  gap: 0.08rem;
+  min-height: clamp(3.4rem, 14vh, 5.25rem);
+  padding: 0.3rem 0.15rem;
   border-radius: 12px;
   border: 2px dashed rgba(255, 255, 255, 0.18);
   background: rgba(0, 0, 0, 0.22);
@@ -827,17 +879,21 @@ input {
 }
 
 .join-slot-art {
-  width: 2.4rem;
-  height: 2.4rem;
+  width: clamp(2.1rem, 9vh, 3.4rem);
+  height: clamp(2.1rem, 9vh, 3.4rem);
 }
 
 .join-slot-label {
   font-family: var(--font-display);
-  font-size: 0.62rem;
+  font-size: clamp(0.48rem, 1.4vmin, 0.58rem);
   font-weight: 600;
   text-align: center;
   line-height: 1.05;
   color: var(--ink);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .join-slot-empty {
@@ -855,15 +911,24 @@ input {
 }
 
 .join-pad {
+  flex: 1 1 auto;
+  min-height: 0;
+  /* Square board — shrink width when height is the limit */
+  width: min(100%, 28rem);
+  max-width: 100%;
+  aspect-ratio: 1;
+  max-height: 100%;
+  margin-inline: auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.65rem;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.3rem, 1.2vh, 0.55rem);
 }
 
 .join-pad-key {
   appearance: none;
   border: 2px solid rgba(255, 255, 255, 0.14);
-  border-radius: 18px;
+  border-radius: clamp(12px, 2.5vmin, 18px);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.22));
   color: var(--ink);
   cursor: pointer;
@@ -871,9 +936,13 @@ input {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
-  padding: 0.85rem 0.5rem 0.75rem;
-  min-height: 6.5rem;
+  gap: 0.12rem;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: clamp(0.2rem, 1vh, 0.45rem);
   box-shadow: 0 6px 0 rgba(0, 0, 0, 0.28);
   transition: transform 0.12s ease, filter 0.12s ease;
 }
@@ -894,14 +963,19 @@ input {
 }
 
 .join-pad-art {
-  width: clamp(3rem, 10vw, 4.25rem);
-  height: clamp(3rem, 10vw, 4.25rem);
+  flex: 0 1 auto;
+  width: min(70%, 4.75rem);
+  height: auto;
+  max-height: 68%;
+  aspect-ratio: 1;
 }
 
 .join-pad-label {
+  flex: 0 0 auto;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+  font-size: clamp(0.62rem, 1.8vmin, 0.9rem);
+  line-height: 1.05;
 }
 
 .lobby-title-rock {
@@ -927,7 +1001,7 @@ input {
 .lobby-title-line {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(5.2rem, 17vw, 9.2rem);
+  font-size: clamp(3.25rem, 14vmin, 9.2rem);
   letter-spacing: 0.01em;
   line-height: 0.95;
   -webkit-text-stroke: 0.03em rgba(255, 255, 255, 0.35);
@@ -1124,18 +1198,19 @@ input {
 }
 
 .ticket-rail {
-  /* Scale from the smaller viewport edge */
-  --ticket-w: clamp(4.25rem, 15.5vmin, 7.5rem);
-  --ticket-h: clamp(3.4rem, 12.5vmin, 6.2rem);
-  --ticket-art: clamp(2.4rem, 9vmin, 4.5rem);
-  --ticket-pad: clamp(0.28rem, 1.1vmin, 0.65rem);
-  --ticket-label: clamp(0.52rem, 1.55vmin, 0.72rem);
-  --ticket-tag: clamp(0.58rem, 1.6vmin, 0.8rem);
+  /* Scale from the smaller viewport edge — floors stay phone-safe */
+  --ticket-w: clamp(3.4rem, 13.5vmin, 7.5rem);
+  --ticket-h: clamp(2.75rem, 10.5vmin, 6.2rem);
+  --ticket-art: clamp(1.7rem, 7vmin, 4.5rem);
+  --ticket-pad: clamp(0.2rem, 0.9vmin, 0.65rem);
+  --ticket-label: clamp(0.48rem, 1.35vmin, 0.72rem);
+  --ticket-tag: clamp(0.52rem, 1.4vmin, 0.8rem);
+  --ticket-fan: 0.55;
 
   position: absolute;
   top: 0;
-  left: max(0.5rem, 4vmin);
-  right: max(0.5rem, 16vmin);
+  left: max(0.35rem, 3vmin);
+  right: max(3.5rem, 14vmin);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1160,8 +1235,9 @@ input {
 .ticket-stack {
   position: relative;
   width: 100%;
-  height: calc(var(--ticket-h) + 1.4rem);
-  margin-top: 0.2rem;
+  min-height: calc(var(--ticket-h) + 0.9rem);
+  height: calc(var(--ticket-h) + 1.1rem);
+  margin-top: 0.15rem;
 }
 
 .ticket-slip {
@@ -1326,27 +1402,28 @@ input {
 .hint {
   position: absolute;
   left: 50%;
-  bottom: 0.35rem;
+  bottom: 0.25rem;
   transform: translateX(-50%);
-  font-size: clamp(0.6rem, 1.3vh, 0.72rem);
+  font-size: clamp(0.55rem, 1.2vh, 0.72rem);
   color: rgba(245, 235, 224, 0.5);
   pointer-events: none;
   text-align: center;
-  width: min(90%, 36rem);
+  width: min(70%, 28rem);
+  padding: 0 12%;
 }
 
 .progress-wrap {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0 0.65rem;
+  gap: 0.5rem;
+  padding: 0 0.5rem;
   min-height: 0;
 }
 
 .progress-track {
   position: relative;
   flex: 1;
-  height: 0.85rem;
+  height: 0.75rem;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.45);
   overflow: hidden;
@@ -1380,7 +1457,11 @@ input {
   justify-content: center;
   background: rgba(10, 6, 4, 0.72);
   z-index: 5;
-  padding: 1rem;
+  padding:
+    max(0.5rem, var(--safe-top))
+    max(0.65rem, var(--safe-right))
+    max(0.5rem, var(--safe-bottom))
+    max(0.65rem, var(--safe-left));
 }
 
 .overlay--round-end {
@@ -1428,12 +1509,14 @@ input {
 .round-end-card {
   position: relative;
   width: min(26rem, 100%);
-  padding: 1.55rem 1.5rem 1.45rem;
+  max-height: min(92%, 100dvh);
+  overflow-y: auto;
+  padding: clamp(0.85rem, 3vh, 1.55rem) clamp(0.9rem, 3vw, 1.5rem);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.7rem;
+  gap: clamp(0.35rem, 1.5vh, 0.7rem);
   border-radius: 22px;
   isolation: isolate;
   animation: round-end-pop 0.55s cubic-bezier(0.22, 1.2, 0.36, 1) both;
@@ -1614,31 +1697,341 @@ input {
     grid-column: 1;
   }
 
-  .code-tickets {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-  }
-
   .seating-main {
     grid-template-columns: 1fr;
     grid-template-rows: minmax(0, 1fr) auto;
   }
 
   .seating-pad .join-pad-key {
-    min-height: 4.4rem;
+    min-height: 4rem;
   }
 
   .ticket-rail {
-    right: max(0.5rem, 18vmin);
+    right: max(3rem, 16vmin);
   }
 }
 
-@media (orientation: landscape) and (max-height: 420px) {
+/* Phone / short landscape — densify every shell */
+@media (orientation: landscape) and (max-height: 480px) {
   :root {
-    --bar-h: 1.55rem;
+    --bar-h: 1.35rem;
   }
 
   .panel {
-    padding: 0.65rem 0.8rem;
+    padding: 0.55rem 0.7rem;
+  }
+
+  .lobby,
+  .waiting {
+    padding:
+      calc(0.4rem + var(--safe-top))
+      calc(0.75rem + var(--safe-right))
+      calc(0.4rem + var(--safe-bottom))
+      calc(0.75rem + var(--safe-left));
+    gap: 0.45rem 0.85rem;
+  }
+
+  .lobby-hero {
+    min-height: 0;
+    padding: 0.35rem 0.25rem;
+  }
+
+  .lobby-prop {
+    width: clamp(3.25rem, 16vmin, 6rem);
+    height: clamp(3.25rem, 16vmin, 6rem);
+  }
+
+  .lobby-title-line {
+    font-size: clamp(2.6rem, 12vmin, 5.5rem);
+  }
+
+  .lobby-cta {
+    gap: 0.5rem;
+    max-width: 18rem;
+  }
+
+  .lobby-cta-btn {
+    font-size: clamp(1.05rem, 3.2vmin, 1.45rem);
+    padding: 0.55rem 1rem 0.65rem;
+  }
+
+  .lobby-cta-btn--create,
+  .lobby-cta-btn--join,
+  .lobby-cta-btn--leave {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.2),
+      0 3px 0 rgba(0, 0, 0, 0.35),
+      0 6px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .waiting-hint {
+    margin-top: 0.15rem;
+    font-size: clamp(0.75rem, 2vh, 0.95rem);
+  }
+
+  .code-tickets {
+    margin-top: 0.25rem;
+    gap: 0.2rem;
+    max-height: min(52vh, 16rem);
+  }
+
+  .code-ticket {
+    aspect-ratio: 3 / 4;
+    padding: 0.55rem 0.28rem 0.2rem;
+    gap: 0.04rem;
+  }
+
+  .code-ticket-index {
+    top: 0.55rem;
+    font-size: 0.6rem;
+  }
+
+  .code-ticket-label {
+    font-size: clamp(0.6rem, 1.7vh, 0.8rem);
+  }
+
+  .waiting-heading {
+    font-size: clamp(1.05rem, 3.8vh, 1.55rem);
+  }
+
+  .waiting-count {
+    font-size: clamp(1rem, 2.8vh, 1.3rem);
+  }
+
+  .waiting-actions .lobby-cta-btn {
+    font-size: clamp(0.95rem, 2.6vh, 1.25rem);
+    padding: 0.5rem 0.9rem 0.55rem;
+  }
+
+  .waiting-footer {
+    gap: 0.25rem;
+  }
+
+  .seating {
+    padding:
+      calc(0.3rem + var(--safe-top))
+      calc(0.6rem + var(--safe-right))
+      calc(0.3rem + var(--safe-bottom))
+      calc(0.6rem + var(--safe-left));
+  }
+
+  .seating-main {
+    gap: 0.5rem 0.75rem;
+    grid-template-columns: minmax(0, 1.2fr) minmax(10rem, 0.9fr);
+  }
+
+  .seating-controls {
+    gap: 0.4rem;
+  }
+
+  .seating-pad .join-pad-key {
+    min-height: clamp(2.75rem, 12vh, 4rem);
+    padding: 0.3rem 0.2rem;
+  }
+
+  .seating-actions .lobby-cta-btn {
+    font-size: clamp(0.85rem, 2.2vh, 1.15rem);
+    padding: 0.45rem 0.75rem 0.5rem;
+  }
+
+  .seating-progress {
+    margin-top: 0.15rem;
+    font-size: clamp(0.85rem, 2.2vh, 1.1rem);
+  }
+
+  .join-screen {
+    padding:
+      calc(0.3rem + var(--safe-top))
+      calc(0.55rem + var(--safe-right))
+      calc(0.3rem + var(--safe-bottom))
+      calc(0.55rem + var(--safe-left));
+  }
+
+  .join-screen-main {
+    gap: 0.3rem;
+  }
+
+  .join-screen-title {
+    font-size: clamp(1rem, 3.2vh, 1.35rem);
+  }
+
+  .join-action-btn {
+    min-height: clamp(2.35rem, 9vh, 3rem);
+    font-size: clamp(1rem, 2.8vmin, 1.3rem);
+    padding: 0.45rem 0.85rem 0.55rem;
+  }
+
+  .join-screen-actions {
+    gap: 0.45rem;
+  }
+
+  .join-slot {
+    min-height: clamp(2.85rem, 12vh, 3.75rem);
+  }
+
+  .join-slot-art {
+    width: clamp(1.85rem, 8vh, 2.75rem);
+    height: clamp(1.85rem, 8vh, 2.75rem);
+  }
+
+  .join-pad {
+    width: min(100%, 22rem);
+    gap: 0.3rem;
+  }
+
+  .join-pad-key {
+    border-radius: 12px;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
+    gap: 0.06rem;
+    padding: 0.15rem;
+  }
+
+  .join-pad-art {
+    width: min(72%, 3.5rem);
+    max-height: 72%;
+  }
+
+  .join-pad-label {
+    font-size: clamp(0.55rem, 1.5vmin, 0.72rem);
+  }
+
+  .waiting-footer .status-line {
+    display: none;
+  }
+
+  .ticket-rail {
+    --ticket-w: clamp(3rem, 12vmin, 5.5rem);
+    --ticket-h: clamp(2.4rem, 9vmin, 4.5rem);
+    --ticket-art: clamp(1.45rem, 6vmin, 3.2rem);
+    --ticket-pad: clamp(0.16rem, 0.7vmin, 0.4rem);
+    --ticket-label: clamp(0.44rem, 1.2vmin, 0.62rem);
+    --ticket-tag: clamp(0.48rem, 1.2vmin, 0.68rem);
+    --ticket-fan: 0.48;
+    right: max(3.25rem, 12vmin);
+  }
+
+  .ticket-stack {
+    height: calc(var(--ticket-h) + 0.75rem);
+  }
+
+  .round-chip {
+    top: 0.3rem;
+    right: 0.35rem;
+    padding: 0.2rem 0.4rem;
+    font-size: 0.6rem;
+  }
+
+  .progress-track {
+    height: 0.55rem;
+  }
+
+  .progress-wrap {
+    gap: 0.35rem;
+    padding: 0 0.4rem;
+  }
+
+  .hint {
+    font-size: 0.55rem;
+    bottom: 0.15rem;
+    width: min(58%, 22rem);
+    padding: 0 18%;
+  }
+
+  .round-end-card {
+    padding: 0.7rem 0.85rem 0.75rem;
+    gap: 0.3rem;
+    border-radius: 16px;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.25) inset,
+      0 5px 0 rgba(0, 0, 0, 0.35),
+      0 10px 18px rgba(0, 0, 0, 0.4);
+  }
+
+  .round-end-card--win,
+  .round-end-card--loss {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.3) inset,
+      0 5px 0 rgba(0, 0, 0, 0.35),
+      0 10px 18px rgba(0, 0, 0, 0.4);
+  }
+
+  .round-end-kicker {
+    font-size: 0.65rem;
+  }
+
+  .round-end-title {
+    font-size: clamp(1.2rem, 4vh, 1.65rem);
+  }
+
+  .round-end-copy {
+    font-size: clamp(0.78rem, 2vh, 0.92rem);
+  }
+
+  .round-end-cta {
+    margin-top: 0.15rem;
+    font-size: clamp(1rem, 2.8vh, 1.25rem);
+    padding: 0.5rem 0.9rem 0.55rem;
+  }
+
+  .round-end-stat {
+    min-width: 2.75rem;
+    padding: 0.2rem 0.3rem;
+  }
+
+  .round-end-stat-value {
+    font-size: 0.9rem;
+  }
+
+  .round-end-stat-label {
+    font-size: 0.55rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 360px) {
+  :root {
+    --bar-h: 1.2rem;
+  }
+
+  .lobby-title-line {
+    font-size: clamp(2.2rem, 11vmin, 4.2rem);
+  }
+
+  .join-pad {
+    width: min(100%, 16rem);
+    gap: 0.22rem;
+  }
+
+  .join-pad-key {
+    gap: 0.04rem;
+    padding: 0.1rem;
+  }
+
+  .join-pad-art {
+    width: min(78%, 2.85rem);
+    max-height: 78%;
+  }
+
+  .join-pad-label {
+    display: none;
+  }
+
+  .join-slot-label {
+    display: none;
+  }
+
+  .code-ticket-label {
+    font-size: 0.55rem;
+  }
+
+  .code-ticket-index {
+    display: none;
+  }
+
+  .waiting-hint {
+    display: none;
+  }
+
+  .seating-header .waiting-hint {
+    display: none;
   }
 }

@@ -53,7 +53,7 @@ export function WaitingRoom() {
           <div className="waiting-host-identity" aria-label="Your chef token">
             <span className="seating-kicker">You are</span>
             <IngredientArt ingredient={me.token} className="waiting-host-identity-art" />
-            <span className="waiting-identity-name">{joinIngredientLabel(me.token)}</span>
+            <span className="waiting-host-identity-name">{joinIngredientLabel(me.token)}</span>
           </div>
         )}
 

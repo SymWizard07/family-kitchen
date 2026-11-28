@@ -55,8 +55,8 @@ export function SeatingScreen() {
   const size = 100
   const cx = size / 2
   const cy = size / 2
-  const ringR = 38
-  const plateR = Math.min(12, 52 / Math.max(n, 1))
+  const ringR = 34
+  const plateR = Math.min(11, 48 / Math.max(n, 1))
 
   const platePositions = Array.from({ length: n }, (_, i) => {
     const angle = -Math.PI / 2 + (i / n) * Math.PI * 2
